@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("../store/fileModel");
 
-const clueSchema = new mongoose.Schema({
+const clueSchema = new Schema({
   text: String,
   image: String,
   audio: String,
@@ -10,7 +10,7 @@ const clueSchema = new mongoose.Schema({
   },
 });
 
-const hintSchema = new mongoose.Schema({
+const hintSchema = new Schema({
   level: {
     type: Number,
     required: true,
@@ -22,7 +22,7 @@ const hintSchema = new mongoose.Schema({
   penaltyScore: Number,
 });
 
-const mediaAssetSchema = new mongoose.Schema({
+const mediaAssetSchema = new Schema({
   type: {
     type: String,
     enum: ["image", "audio", "video"],
@@ -34,13 +34,13 @@ const mediaAssetSchema = new mongoose.Schema({
   },
 });
 
-const puzzleInputSchema = new mongoose.Schema({
+const puzzleInputSchema = new Schema({
   label: String,
   type: String,
   placeholder: String,
 });
 
-const solutionSchema = new mongoose.Schema({
+const solutionSchema = new Schema({
   answer: {
     type: String,
     required: true,
@@ -51,7 +51,7 @@ const solutionSchema = new mongoose.Schema({
   },
 });
 
-const validationSchema = new mongoose.Schema({
+const validationSchema = new Schema({
   type: {
     type: String,
     enum: ["exact", "contains", "regex", "custom"],
@@ -60,7 +60,7 @@ const validationSchema = new mongoose.Schema({
   pattern: String,
 });
 
-const scoreRuleSchema = new mongoose.Schema({
+const scoreRuleSchema = new Schema({
   baseScore: {
     type: Number,
     default: 100,
@@ -69,7 +69,7 @@ const scoreRuleSchema = new mongoose.Schema({
   hintPenalty: Number,
 });
 
-const puzzleSchema = new mongoose.Schema(
+const puzzleSchema = new Schema(
   {
     title: {
       type: String,
@@ -125,6 +125,6 @@ const puzzleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Puzzle = mongoose.model("Puzzle", puzzleSchema);
+const Puzzle = model("Puzzle", puzzleSchema);
 
 module.exports = Puzzle;

@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("../store/fileModel");
 
-const investigationSiteSchema = new mongoose.Schema(
+const investigationSiteSchema = new Schema(
   {
     lat: {
       type: Number,
@@ -28,9 +28,6 @@ const investigationSiteSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const InvestigationSite = mongoose.model(
-  "InvestigationSite",
-  investigationSiteSchema
-);
+const InvestigationSite = model("InvestigationSite", investigationSiteSchema);
 
 module.exports = InvestigationSite;
