@@ -24,7 +24,7 @@ const QuestDashboard = () => {
   return (
     <>
       <MainHeader onLogout={logoutHandler} />
-      <div style={{ display: "flex", justifyContent: "center", marginTop: "1rem" }}>
+      <div style={{ display: "flex", justifyContent: "flex-start", padding: "1rem 1rem 0" }}>
         <Button onClick={() => navigate("/admin/dashboard")}>← Back to Main Menu</Button>
       </div>
       <QuestPanel token={adminToken} />
