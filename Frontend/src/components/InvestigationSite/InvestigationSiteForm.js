@@ -23,6 +23,45 @@ function InvestigationSiteForm({ onSubmit, onCancel, initialData }) {
       : { ...emptyForm }
   );
 
+  const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
+
+  // Fills lat/lng from the browser's current position.
+  // Geolocation only works on HTTPS or localhost.
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setLocating(true);
+    setLocationMessage("Getting your location...");
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setForm((prev) => ({
+          ...prev,
+          lat: Number(coords.latitude.toFixed(6)),
+          lng: Number(coords.longitude.toFixed(6)),
+        }));
+        setLocationMessage(
+          `Location set (accuracy about ${Math.round(coords.accuracy)} m).`
+        );
+        setLocating(false);
+      },
+      (error) => {
+        const messages = {
+          1: "Location permission was denied.",
+          2: "Your location could not be determined.",
+          3: "Getting your location timed out.",
+        };
+        setLocationMessage(messages[error.code] || "Could not get your location.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -90,6 +129,15 @@ function InvestigationSiteForm({ onSubmit, onCancel, initialData }) {
             required
           />
         </div>
+      </div>
+
+      <div className={styles.locationRow}>
+        <Button onClick={handleUseCurrentLocation} disabled={locating}>
+          {locating ? "Locating..." : "📍 Use current location"}
+        </Button>
+        <span className={styles.locationMessage} role="status" aria-live="polite">
+          {locationMessage}
+        </span>
       </div>
 
       <div className={styles.field}>
