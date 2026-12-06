@@ -128,7 +128,11 @@ function PuzzlePanel({ token }) {
   const handleEdit = (puzzle) => {
     setEditingPuzzle(puzzle);
     setShowForm(true);
+    // The list is hidden while editing, so bring the form into view.
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const isEditing = Boolean(editingPuzzle);
 
   const handleCancel = () => {
     setShowForm(false);
@@ -139,46 +143,54 @@ function PuzzlePanel({ token }) {
     <div className={styles.container}>
       <h2 className={styles.title}>Puzzle Management</h2>
 
-      <div className={styles.toolbar}>
-        <div className={styles.filters}>
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className={styles.select}
-            aria-label="Filter by type"
-          >
-            <option value="">All Types</option>
-            <option value="code">Code</option>
-            <option value="riddle">Riddle</option>
-            <option value="cipher">Cipher</option>
-            <option value="physical">Physical</option>
-            <option value="gps">GPS</option>
-            <option value="audio">Audio</option>
-            <option value="image">Image</option>
-            <option value="sequence">Sequence</option>
-            <option value="logic">Logic</option>
-            <option value="qr">QR</option>
-            <option value="augmented-reality">Augmented Reality</option>
-          </select>
-
-          <select
-            value={filterDifficulty}
-            onChange={(e) => setFilterDifficulty(e.target.value)}
-            className={styles.select}
-            aria-label="Filter by difficulty"
-          >
-            <option value="">All Difficulties</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-            <option value="expert">Expert</option>
-          </select>
+      {isEditing && (
+        <div className={styles.toolbar}>
+          <Button onClick={handleCancel}>← Back to puzzles</Button>
         </div>
+      )}
 
-        {!showForm && (
-          <Button onClick={() => setShowForm(true)}>+ New Puzzle</Button>
-        )}
-      </div>
+      {!isEditing && (
+        <div className={styles.toolbar}>
+          <div className={styles.filters}>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              className={styles.select}
+              aria-label="Filter by type"
+            >
+              <option value="">All Types</option>
+              <option value="code">Code</option>
+              <option value="riddle">Riddle</option>
+              <option value="cipher">Cipher</option>
+              <option value="physical">Physical</option>
+              <option value="gps">GPS</option>
+              <option value="audio">Audio</option>
+              <option value="image">Image</option>
+              <option value="sequence">Sequence</option>
+              <option value="logic">Logic</option>
+              <option value="qr">QR</option>
+              <option value="augmented-reality">Augmented Reality</option>
+            </select>
+
+            <select
+              value={filterDifficulty}
+              onChange={(e) => setFilterDifficulty(e.target.value)}
+              className={styles.select}
+              aria-label="Filter by difficulty"
+            >
+              <option value="">All Difficulties</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="expert">Expert</option>
+            </select>
+          </div>
+
+          {!showForm && (
+            <Button onClick={() => setShowForm(true)}>+ New Puzzle</Button>
+          )}
+        </div>
+      )}
 
       {showForm && (
         <Card className={styles.formCard}>
@@ -190,19 +202,21 @@ function PuzzlePanel({ token }) {
         </Card>
       )}
 
-      <div className={styles.list}>
-        {puzzles.length === 0 && (
-          <p className={styles.empty}>No puzzles found.</p>
-        )}
-        {puzzles.map((puzzle) => (
-          <PuzzleItem
-            key={puzzle._id}
-            puzzle={puzzle}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-        ))}
-      </div>
+      {!isEditing && (
+        <div className={styles.list}>
+          {puzzles.length === 0 && (
+            <p className={styles.empty}>No puzzles found.</p>
+          )}
+          {puzzles.map((puzzle) => (
+            <PuzzleItem
+              key={puzzle._id}
+              puzzle={puzzle}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
