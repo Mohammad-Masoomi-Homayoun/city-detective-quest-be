@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import Button from "../UI/Button/Button";
 import styles from "./InvestigationSiteForm.module.css";
+
+// Loaded on demand so Leaflet is only downloaded when the picker is opened.
+const MapPickerModal = lazy(() => import("./MapPickerModal"));
 
 const emptyForm = {
   title: "",
@@ -25,6 +28,19 @@ function InvestigationSiteForm({ onSubmit, onCancel, initialData }) {
 
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
+  const [showMapPicker, setShowMapPicker] = useState(false);
+
+  // Centre the map on the form's coordinates when they are valid.
+  const currentPosition =
+    form.lat !== "" && form.lng !== "" && !isNaN(form.lat) && !isNaN(form.lng)
+      ? { lat: Number(form.lat), lng: Number(form.lng) }
+      : null;
+
+  const handleMapAdd = ({ lat, lng }) => {
+    setForm((prev) => ({ ...prev, lat, lng }));
+    setLocationMessage("Location set from map.");
+    setShowMapPicker(false);
+  };
 
   // Fills lat/lng from the browser's current position.
   // Geolocation only works on HTTPS or localhost.
@@ -135,6 +151,7 @@ function InvestigationSiteForm({ onSubmit, onCancel, initialData }) {
         <Button onClick={handleUseCurrentLocation} disabled={locating}>
           {locating ? "Locating..." : "📍 Use current location"}
         </Button>
+        <Button onClick={() => setShowMapPicker(true)}>🗺️ Select location on map</Button>
         <span className={styles.locationMessage} role="status" aria-live="polite">
           {locationMessage}
         </span>
@@ -158,6 +175,16 @@ function InvestigationSiteForm({ onSubmit, onCancel, initialData }) {
         <Button type="submit">{initialData ? "Update" : "Create"}</Button>
         <Button onClick={onCancel}>Cancel</Button>
       </div>
+
+      {showMapPicker && (
+        <Suspense fallback={null}>
+          <MapPickerModal
+            initialPosition={currentPosition}
+            onAdd={handleMapAdd}
+            onClose={() => setShowMapPicker(false)}
+          />
+        </Suspense>
+      )}
     </form>
   );
 }
