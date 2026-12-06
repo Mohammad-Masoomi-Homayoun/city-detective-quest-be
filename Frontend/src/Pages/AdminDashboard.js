@@ -27,7 +27,7 @@ const AdminDashboard = () => {
     <>
       <MainHeader onLogout={logoutHandler} />
       <div style={{ padding: "3rem 1rem", maxWidth: "800px", margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", marginBottom: "2rem", color: "#333" }}>
+        <h2 style={{ textAlign: "center", fontWeight: 700, marginBottom: "2rem", color: "#333" }}>
           Admin Management Panel
         </h2>
         <div
