@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Seeds puzzles, investigation sites and quests around a home location in Eindhoven.
+# Seeds puzzles, investigation sites and quests at landmarks inside the
+# Eindhoven Ring (city centre). Coordinates come from OpenStreetMap.
 # Order: puzzles -> investigation sites -> quests (quests reference the other two by ID).
 #
 # Usage:
 #   ADMIN_PASSWORD=... ./test-setup.sh
-#   ADMIN_PASSWORD=... HOME_LAT=51.45 HOME_LNG=5.48 ./test-setup.sh
 #   ADMIN_PASSWORD=... BASE_URL=http://localhost:8000 ./test-setup.sh
 #
-# Requires: curl, jq, bc
+# Requires: curl, jq
 
 set -euo pipefail
 
@@ -22,14 +22,142 @@ PUZZLE_URL="$API/puzzle"
 SITE_URL="$API/investigation-site"
 QUEST_URL="$API/quest"
 
-HOME_LAT="${HOME_LAT:-51.4416}"   # replace with your home latitude
-HOME_LNG="${HOME_LNG:-5.4697}"    # replace with your home longitude
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin}"
 : "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD, e.g. ADMIN_PASSWORD=... ./test-setup.sh}"
 
-for cmd in curl jq bc; do
+for cmd in curl jq; do
   command -v "$cmd" >/dev/null || { echo "Missing dependency: $cmd" >&2; exit 1; }
 done
+
+# ---------------------------------------------------------------------------
+# Seed data: one entry per landmark inside the Ring.
+# Each entry has a site, a puzzle and a quest that links them.
+# ---------------------------------------------------------------------------
+
+SEED=$(cat <<'JSON'
+[
+  {
+    "site": { "title": "Markt", "lat": 51.4392891, "lng": 5.4785240, "radius": 60 },
+    "puzzle": {
+      "title": "The Market Cipher",
+      "description": "A note pinned to a market stall reads: PDUNW. Decode it.",
+      "storyContext": "A merchant left a coded message before disappearing from the square.",
+      "type": "cipher",
+      "difficulty": "easy",
+      "status": "active",
+      "hints": [{ "level": 1, "text": "Shift each letter back by 3.", "penaltyScore": 10 }],
+      "expectedSolution": { "answer": "MARKT" },
+      "validation": { "type": "exact" },
+      "scoring": { "baseScore": 100 }
+    },
+    "quest": {
+      "title": "The Vanishing Merchant",
+      "description": "Start on the Markt and decode the merchant's last message."
+    }
+  },
+  {
+    "site": { "title": "Sint-Catharinakerk", "lat": 51.4368567, "lng": 5.4791198, "radius": 50 },
+    "puzzle": {
+      "title": "Twin Spires",
+      "description": "Stand in front of the church and count its towers.",
+      "storyContext": "The witness said the signal came from between the towers.",
+      "type": "physical",
+      "difficulty": "easy",
+      "status": "active",
+      "hints": [{ "level": 1, "text": "Look up at the front of the church.", "penaltyScore": 10 }],
+      "expectedSolution": { "answer": "2" },
+      "validation": { "type": "exact" },
+      "scoring": { "baseScore": 100 }
+    },
+    "quest": {
+      "title": "Signal Between the Towers",
+      "description": "Find where the mysterious signal was seen at the Catharinakerk."
+    }
+  },
+  {
+    "site": { "title": "Stratumseind", "lat": 51.4364710, "lng": 5.4815348, "radius": 80 },
+    "puzzle": {
+      "title": "The Bartender's Sequence",
+      "description": "Each bar door shows a number: 2, 3, 5, 7, 11. Which number comes next?",
+      "storyContext": "A suspect left a trail of numbers along the busiest street in town.",
+      "type": "sequence",
+      "difficulty": "medium",
+      "status": "active",
+      "hints": [{ "level": 1, "text": "Each number is only divisible by 1 and itself.", "penaltyScore": 15 }],
+      "expectedSolution": { "answer": "13" },
+      "validation": { "type": "exact" },
+      "scoring": { "baseScore": 150 }
+    },
+    "quest": {
+      "title": "Night on Stratumseind",
+      "description": "Follow the number trail along Stratumseind."
+    }
+  },
+  {
+    "site": { "title": "Eindhoven Centraal", "lat": 51.4429623, "lng": 5.4795265, "radius": 70 },
+    "puzzle": {
+      "title": "The Midnight Train",
+      "description": "The ticket says: platform = sum of the digits of 2026. Which platform?",
+      "storyContext": "An informant will only meet on the right platform.",
+      "type": "code",
+      "difficulty": "easy",
+      "status": "active",
+      "hints": [{ "level": 1, "text": "2 + 0 + 2 + 6", "penaltyScore": 10 }],
+      "expectedSolution": { "answer": "10" },
+      "validation": { "type": "exact" },
+      "scoring": { "baseScore": 100 }
+    },
+    "quest": {
+      "title": "The Informant at Centraal",
+      "description": "Work out which platform the informant is waiting on."
+    }
+  },
+  {
+    "site": { "title": "Van Abbemuseum", "lat": 51.4344642, "lng": 5.4818311, "radius": 50 },
+    "puzzle": {
+      "title": "The Scrambled Label",
+      "description": "A stolen exhibit label reads SUEMUM. Unscramble it.",
+      "storyContext": "Someone swapped the labels in the gallery to cover their tracks.",
+      "type": "riddle",
+      "difficulty": "medium",
+      "status": "active",
+      "hints": [{ "level": 1, "text": "It is the kind of building you are standing next to.", "penaltyScore": 15 }],
+      "expectedSolution": { "answer": "museum" },
+      "validation": { "type": "exact" },
+      "scoring": { "baseScore": 150 }
+    },
+    "quest": {
+      "title": "The Gallery Swap",
+      "description": "Restore the scrambled label at the Van Abbemuseum."
+    }
+  },
+  {
+    "site": { "title": "Witte Dame", "lat": 51.4397213, "lng": 5.4747595, "radius": 50 },
+    "puzzle": {
+      "title": "The White Lady's Secret",
+      "description": "This building was once a Philips factory. What did it produce? One word.",
+      "storyContext": "The final clue points to the building that once lit up the city.",
+      "type": "logic",
+      "difficulty": "hard",
+      "status": "active",
+      "hints": [
+        { "level": 1, "text": "Think of what lights up a room.", "penaltyScore": 20 },
+        { "level": 2, "text": "Philips made light bulbs, also called ...", "penaltyScore": 30 }
+      ],
+      "expectedSolution": { "answer": "lamp" },
+      "validation": { "type": "contains" },
+      "scoring": { "baseScore": 200 }
+    },
+    "quest": {
+      "title": "The City of Light",
+      "description": "Solve the final mystery at the Witte Dame."
+    }
+  }
+]
+JSON
+)
+
+COUNT=$(jq length <<<"$SEED")
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -50,8 +178,8 @@ post() {
   echo "$id"
 }
 
-# offset <base> <delta>  -> base + delta
-offset() { echo "$1 + $2" | bc -l; }
+# seed <index> <field>  -> compact JSON of SEED[index].field
+seed() { jq -c ".[$1].$2" <<<"$SEED"; }
 
 # ---------------------------------------------------------------------------
 # 0. Login
@@ -69,103 +197,40 @@ if [[ -z "$TOKEN" ]]; then
 fi
 echo "Login OK"
 
+PUZZLE_IDS=()
+SITE_IDS=()
+
 # ---------------------------------------------------------------------------
 # 1. Puzzles
 # ---------------------------------------------------------------------------
 
-echo "Creating puzzles ..."
-
-P1=$(post "$PUZZLE_URL" '{
-  "title": "The Missing Ledger",
-  "description": "Find the year carved above the entrance.",
-  "storyContext": "A ledger vanished from the old trading house.",
-  "type": "riddle",
-  "difficulty": "easy",
-  "status": "active",
-  "hints": [{"level": 1, "text": "Look up, not down.", "penaltyScore": 10}],
-  "expectedSolution": {"answer": "1900"},
-  "validation": {"type": "exact"},
-  "scoring": {"baseScore": 100}
-}')
-echo "  puzzle 1: $P1"
-
-P2=$(post "$PUZZLE_URL" '{
-  "title": "Cipher at the Canal",
-  "description": "Decode the message on the plaque: KHOOR.",
-  "type": "cipher",
-  "difficulty": "medium",
-  "status": "active",
-  "hints": [{"level": 1, "text": "Caesar shift of 3.", "penaltyScore": 15}],
-  "expectedSolution": {"answer": "HELLO"},
-  "validation": {"type": "exact"},
-  "scoring": {"baseScore": 150}
-}')
-echo "  puzzle 2: $P2"
-
-P3=$(post "$PUZZLE_URL" '{
-  "title": "Whispers in the Park",
-  "description": "Count the benches around the pond.",
-  "type": "logic",
-  "difficulty": "hard",
-  "status": "active",
-  "expectedSolution": {"answer": "12"},
-  "validation": {"type": "exact"},
-  "scoring": {"baseScore": 200}
-}')
-echo "  puzzle 3: $P3"
-
-P4=$(post "$PUZZLE_URL" '{
-  "title": "The Last Signal",
-  "description": "Scan the QR code on the lamp post and enter the word it shows.",
-  "type": "qr",
-  "difficulty": "easy",
-  "status": "active",
-  "expectedSolution": {"answer": "lantern"},
-  "validation": {"type": "contains"},
-  "scoring": {"baseScore": 100}
-}')
-echo "  puzzle 4: $P4"
+echo "Creating $COUNT puzzles ..."
+for ((i = 0; i < COUNT; i++)); do
+  PUZZLE_IDS[i]=$(post "$PUZZLE_URL" "$(seed "$i" puzzle)")
+  echo "  $(jq -r ".[$i].puzzle.title" <<<"$SEED"): ${PUZZLE_IDS[i]}"
+done
 
 # ---------------------------------------------------------------------------
-# 2. Investigation sites (offsets from home, radius in meters)
-#    0.001 deg lat ~ 111 m, 0.001 deg lng ~ 69 m at Eindhoven's latitude
+# 2. Investigation sites (landmarks inside the Ring, radius in meters)
 # ---------------------------------------------------------------------------
 
-echo "Creating investigation sites around ($HOME_LAT, $HOME_LNG) ..."
-
-site_json() {  # title, lat, lng, radius
-  jq -n --arg t "$1" --argjson lat "$2" --argjson lng "$3" --argjson r "$4" \
-    '{title:$t, lat:$lat, lng:$lng, radius:$r}'
-}
-
-S1=$(post "$SITE_URL" "$(site_json "Old Trading House" "$(offset "$HOME_LAT" 0.0020)" "$HOME_LNG" 50)")
-echo "  site 1: $S1"
-S2=$(post "$SITE_URL" "$(site_json "Canal Bridge" "$HOME_LAT" "$(offset "$HOME_LNG" 0.0035)" 60)")
-echo "  site 2: $S2"
-S3=$(post "$SITE_URL" "$(site_json "Pond Park" "$(offset "$HOME_LAT" -0.0025)" "$(offset "$HOME_LNG" -0.0020)" 75)")
-echo "  site 3: $S3"
-S4=$(post "$SITE_URL" "$(site_json "Lamp Post Square" "$(offset "$HOME_LAT" 0.0010)" "$(offset "$HOME_LNG" -0.0030)" 40)")
-echo "  site 4: $S4"
+echo "Creating $COUNT investigation sites inside the Eindhoven Ring ..."
+for ((i = 0; i < COUNT; i++)); do
+  SITE_IDS[i]=$(post "$SITE_URL" "$(seed "$i" site)")
+  echo "  $(jq -r ".[$i].site.title" <<<"$SEED"): ${SITE_IDS[i]}"
+done
 
 # ---------------------------------------------------------------------------
 # 3. Quests (each links a puzzle to a site)
 # ---------------------------------------------------------------------------
 
-echo "Creating quests ..."
-
-quest_json() {  # title, description, puzzleId, siteId
-  jq -n --arg t "$1" --arg d "$2" --arg p "$3" --arg s "$4" \
-    '{title:$t, description:$d, puzzle:$p, investigationSite:$s}'
-}
-
-Q1=$(post "$QUEST_URL" "$(quest_json "The Missing Ledger" "A ledger has vanished. Start at the old trading house." "$P1" "$S1")")
-echo "  quest 1: $Q1"
-Q2=$(post "$QUEST_URL" "$(quest_json "Cipher at the Canal" "A coded plaque hides a secret by the water." "$P2" "$S2")")
-echo "  quest 2: $Q2"
-Q3=$(post "$QUEST_URL" "$(quest_json "Whispers in the Park" "Something is being whispered near the pond." "$P3" "$S3")")
-echo "  quest 3: $Q3"
-Q4=$(post "$QUEST_URL" "$(quest_json "The Last Signal" "Follow the final signal to the lamp post." "$P4" "$S4")")
-echo "  quest 4: $Q4"
+echo "Creating $COUNT quests ..."
+for ((i = 0; i < COUNT; i++)); do
+  body=$(jq -c --arg p "${PUZZLE_IDS[i]}" --arg s "${SITE_IDS[i]}" \
+    '. + {puzzle: $p, investigationSite: $s}' <<<"$(seed "$i" quest)")
+  id=$(post "$QUEST_URL" "$body")
+  echo "  $(jq -r ".[$i].quest.title" <<<"$SEED"): $id"
+done
 
 # ---------------------------------------------------------------------------
 # 4. Verify
