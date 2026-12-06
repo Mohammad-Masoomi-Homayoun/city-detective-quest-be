@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("../store/fileModel");
 
-const questSchema = new mongoose.Schema(
+const questSchema = new Schema(
   {
     title: {
       type: String,
@@ -11,12 +11,12 @@ const questSchema = new mongoose.Schema(
       required: true,
     },
     puzzle: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
       ref: "Puzzle",
       required: true,
     },
     investigationSite: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Schema.Types.ObjectId,
       ref: "InvestigationSite",
       required: true,
     },
@@ -24,6 +24,6 @@ const questSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Quest = mongoose.model("Quest", questSchema);
+const Quest = model("Quest", questSchema);
 
 module.exports = Quest;

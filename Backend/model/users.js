@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("../store/fileModel");
 
-const userSchema = new mongoose.Schema({
+const userSchema = new Schema({
   name: String,
   email: {
     type: String,
@@ -10,6 +10,6 @@ const userSchema = new mongoose.Schema({
   profilePic: String,
 });
 
-const Users = mongoose.model("Users", userSchema);
+const Users = model("Users", userSchema);
 
 module.exports = Users;
